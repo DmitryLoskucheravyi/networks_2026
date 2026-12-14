@@ -1,0 +1,136 @@
+# ЛР11 — блоки команд для PT (варіант 16, G=88)
+
+######## R-88-16-1 (Cisco 1941) — п.3 + п.5 (Telnet&Pwd)
+enable
+configure terminal
+hostname R-88-16-1
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+clock timezone EET 2
+clock summer-time EEST recurring last Sun Mar 3:00 last Sun Oct 4:00
+banner motd #
+Connection to R-88-16-1 (g88n16.lab)
+Lab 11, variant 16, student D. Loskucheriavyi, group VT-24-1
+For legal users only!
+#
+line console 0
+ logging synchronous
+ exit
+interface GigabitEthernet0/0
+ description LINK_TO_SW-88-16-1
+ ip address 206.88.16.254 255.255.255.0
+ no shutdown
+ exit
+ip name-server 206.88.16.254
+line vty 0 4
+ password telnet8816
+ login
+ transport input telnet
+ exec-timeout 10 0
+ logging synchronous
+ exit
+end
+clock set 10:30:00 31 October 2026
+write memory
+
+######## R-88-16-1 — п.7 (Telnet + SSH, login local)
+configure terminal
+ip domain-name g88n16.lab
+username Admin-88-16-R privilege 15 secret radm8816
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+ip ssh time-out 60
+line vty 0 4
+ no password
+ login local
+ transport input telnet ssh
+ exit
+end
+write memory
+
+######## SW-88-16-1 (2960) — Telnet&User
+enable
+configure terminal
+hostname SW-88-16-1
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+clock timezone EET 2
+clock summer-time EEST recurring last Sun Mar 3:00 last Sun Oct 4:00
+banner motd #
+Connection to SW-88-16-1 (g88n16.lab)
+Lab 11, variant 16, student D. Loskucheriavyi, group VT-24-1
+For legal users only!
+#
+line console 0
+ logging synchronous
+ exit
+interface Vlan1
+ ip address 206.88.16.252 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 206.88.16.254
+username Admin-88-16-1 privilege 15 secret adm8816
+username Technic-88-16-1 privilege 1 secret tech8816
+line vty 0 15
+ login local
+ transport input telnet
+ exec-timeout 10 0
+ logging synchronous
+ exit
+end
+write memory
+
+######## SW-88-16-2 (2960) — SSHv2
+enable
+configure terminal
+hostname SW-88-16-2
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+clock timezone EET 2
+clock summer-time EEST recurring last Sun Mar 3:00 last Sun Oct 4:00
+banner motd #
+Connection to SW-88-16-2 (g88n16.lab)
+Lab 11, variant 16, student D. Loskucheriavyi, group VT-24-1
+For legal users only!
+#
+line console 0
+ logging synchronous
+ exit
+interface Vlan1
+ ip address 206.88.16.253 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 206.88.16.254
+ip domain-name g88n16.lab
+username Admin-88-16-2 privilege 15 secret ssh8816
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+ip ssh time-out 60
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 10 0
+ logging synchronous
+ exit
+end
+write memory
+
+######## Станції/сервери: Desktop → IP Configuration (Static)
+# Serv-88-16-1: IP 206.88.16.250  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+# Serv-88-16-2: IP 206.88.16.251  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+# WS-88-16-1: IP 206.88.16.1  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+# WS-88-16-2: IP 206.88.16.2  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+# WS-88-16-3: IP 206.88.16.3  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+# WS-88-16-4: IP 206.88.16.4  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+# WS-88-16-5: IP 206.88.16.5  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+# WS-88-16-6: IP 206.88.16.6  Mask 255.255.255.0  Gateway 206.88.16.254  DNS 206.88.16.254
+
+######## Перевірка
+C:\>telnet 206.88.16.254
+C:\>telnet 206.88.16.252
+C:\>ssh -l Admin-88-16-2 206.88.16.253
+show users / show line / show tcp brief / show ip ssh / show ssh / show crypto key mypubkey rsa
+C:\>netstat

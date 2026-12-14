@@ -1,0 +1,186 @@
+! ===== ЛР08, варіант 16: мережа 206.88.16.0/24, шлюз/DNS 206.88.16.254
+! Побудова: R-88-16-1 = 2911; SW-88-16-1 = 3650-24PS (+AC-POWER-SUPPLY); SW-88-16-2 = Switch-PT (Empty) з модулями:
+!   slot0 PT-SWITCH-NM-1CGE, slot1 PT-SWITCH-NM-1FFE, slot2..4 PT-SWITCH-NM-1CFE
+! Serv-88-16-1: Server-PT, замінити модуль на PT-HOST-NM-1CGE; Serv-88-16-2: PT-HOST-NM-1FFE (оптика)
+! Кабелі: SW1 Gi1/0/22 – SW2 Gi0/1 cross-over; Serv2 – SW2 Fa1/1 fiber; решта straight
+
+! ---------- SW-88-16-1
+enable
+configure terminal
+hostname SW-88-16-1
+no ip domain-lookup
+interface GigabitEthernet1/0/1
+ description LINK-TO-WS-88-16-1
+ speed 100
+ duplex half
+ exit
+interface GigabitEthernet1/0/2
+ description LINK-TO-WS-88-16-2
+ speed 100
+ duplex half
+ exit
+interface GigabitEthernet1/0/3
+ description LINK-TO-WS-88-16-3
+ speed 100
+ duplex half
+ exit
+interface GigabitEthernet1/0/23
+ description LINK-TO-Serv-88-16-1
+ speed 1000
+ duplex full
+ exit
+interface GigabitEthernet1/0/22
+ description LINK-TO-SW-88-16-2
+ speed 1000
+ duplex full
+ exit
+interface GigabitEthernet1/0/24
+ description LINK-TO-R-88-16-1
+ exit
+interface range GigabitEthernet1/0/4-21, GigabitEthernet1/1/1-4
+ description UNUSED-PORT
+ shutdown
+ exit
+interface vlan 1
+ description SW-88-16-1-MANAGEMENT
+ ip address 206.88.16.253 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 206.88.16.254
+ip name-server 206.88.16.254
+ip host R-88-16-1 206.88.16.254
+ip host SW-88-16-1 206.88.16.253
+ip host SW-88-16-2 206.88.16.252
+ip host Serv-88-16-1 206.88.16.250
+ip host Serv-88-16-2 206.88.16.249
+ip host WS-88-16-1 206.88.16.1
+ip host WS-88-16-2 206.88.16.2
+ip host WS-88-16-3 206.88.16.3
+ip host WS-88-16-4 206.88.16.4
+ip host WS-88-16-5 206.88.16.5
+ip host WS-88-16-6 206.88.16.6
+end
+copy running-config startup-config
+
+! ---------- SW-88-16-2
+enable
+configure terminal
+hostname SW-88-16-2
+no ip domain-lookup
+interface GigabitEthernet0/1
+ description LINK-TO-SW-88-16-1
+ speed 1000
+ duplex full
+ exit
+interface FastEthernet1/1
+ description LINK-TO-Serv-88-16-2
+ speed 100   ! очікується % Invalid input (оптика)
+ exit
+interface FastEthernet2/1
+ description LINK-TO-WS-88-16-4
+ speed 100
+ duplex half
+ exit
+interface FastEthernet3/1
+ description LINK-TO-WS-88-16-5
+ speed 100
+ duplex half
+ exit
+interface FastEthernet4/1
+ description LINK-TO-WS-88-16-6
+ speed 100
+ duplex half
+ exit
+interface range FastEthernet0/1, FastEthernet5/1
+ shutdown
+ exit
+interface vlan 1
+ ip address 206.88.16.252 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 206.88.16.254
+ip name-server 206.88.16.254
+ip host R-88-16-1 206.88.16.254
+ip host SW-88-16-1 206.88.16.253
+ip host SW-88-16-2 206.88.16.252
+ip host Serv-88-16-1 206.88.16.250
+ip host Serv-88-16-2 206.88.16.249
+ip host WS-88-16-1 206.88.16.1
+ip host WS-88-16-2 206.88.16.2
+ip host WS-88-16-3 206.88.16.3
+ip host WS-88-16-4 206.88.16.4
+ip host WS-88-16-5 206.88.16.5
+ip host WS-88-16-6 206.88.16.6
+end
+copy running-config startup-config
+
+! ---------- R-88-16-1
+enable
+configure terminal
+hostname R-88-16-1
+no ip domain-lookup
+interface GigabitEthernet0/0
+ description LINK-TO-SW-88-16-1
+ ip address 206.88.16.254 255.255.255.0
+ no shutdown
+ exit
+ip host R-88-16-1 206.88.16.254
+ip host SW-88-16-1 206.88.16.253
+ip host SW-88-16-2 206.88.16.252
+ip host Serv-88-16-1 206.88.16.250
+ip host Serv-88-16-2 206.88.16.249
+ip host WS-88-16-1 206.88.16.1
+ip host WS-88-16-2 206.88.16.2
+ip host WS-88-16-3 206.88.16.3
+ip host WS-88-16-4 206.88.16.4
+ip host WS-88-16-5 206.88.16.5
+ip host WS-88-16-6 206.88.16.6
+end
+copy running-config startup-config
+
+! ---------- ПК/сервери: Desktop → IP Configuration (Static), маска 255.255.255.0, шлюз і DNS 206.88.16.254
+!   Serv-88-16-1: 206.88.16.250
+!   Serv-88-16-2: 206.88.16.249
+!   WS-88-16-1: 206.88.16.1
+!   WS-88-16-2: 206.88.16.2
+!   WS-88-16-3: 206.88.16.3
+!   WS-88-16-4: 206.88.16.4
+!   WS-88-16-5: 206.88.16.5
+!   WS-88-16-6: 206.88.16.6
+!   WS: Config → FastEthernet0: 100 Mbps, Half Duplex (зняти Auto); Serv1: GigabitEthernet0 1000/Full
+
+! ---------- п.7 Auto-MDIX (SW-88-16-1, після заміни кабелю WS-88-16-3 на cross-over)
+configure terminal
+interface GigabitEthernet1/0/3
+ speed auto
+ duplex auto
+ mdix auto
+end
+show interfaces status
+configure terminal
+interface GigabitEthernet1/0/3
+ no mdix auto
+ do show interfaces status
+ mdix auto
+ speed 100
+ duplex half
+end
+
+! ---------- п.9–11
+show mac address-table aging-time
+show mac address-table
+! на WS-88-16-1: ping 206.88.16.2, далі ping -n 2 до всіх
+show mac address-table   (SW1)
+show mac-address-table   (SW2)
+clear mac address-table dynamic   (SW1)
+clear mac-address-table dynamic   (SW2)
+! статичні (SW1):
+mac address-table static 0090.2b6e.3a11 vlan 1 interface GigabitEthernet1/0/23
+mac address-table static 000c.cf4d.7b22 vlan 1 interface GigabitEthernet1/0/22
+mac address-table static 0060.3e8b.1201 vlan 1 interface GigabitEthernet1/0/22
+mac address-table static 0002.4a7c.9e01 vlan 1 interface GigabitEthernet1/0/24
+! статичні (SW2) — підставте реальні MAC з вашого PT:
+mac-address-table static 000c.cf4d.7b22 vlan 1 interface FastEthernet1/1
+mac-address-table static 0090.2b6e.3a11 vlan 1 interface GigabitEthernet0/1
+mac-address-table static 00d0.9734.5a4d vlan 1 interface GigabitEthernet0/1
+mac-address-table static 0002.4a7c.9e01 vlan 1 interface GigabitEthernet0/1

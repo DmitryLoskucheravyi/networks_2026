@@ -1,0 +1,23 @@
+ЛР12, завдання 11 — Cisco Packet Tracer (варіант 16, група 88)
+=================================================================
+Топологія: 2960-24TT "SW-88-16-1"; PC "PC-88-16-1" (Fa0 -> SW Fa0/1), PC "PC-88-16-2" (Fa0 -> SW Fa0/2),
+кабелі Copper Straight-Through. Збережіть як ЛР12_Лоскучерявий.pkt (методичка вимагає .pkt до звіту!).
+
+--- SW-88-16-1 (вкладка CLI) ---
+enable
+configure terminal
+hostname SW-88-16-1
+banner motd #SW-88-16-1 | Loskucheriavyi | VT-24-1 | var 16#
+end
+write memory
+show mac address-table
+
+--- PC-88-16-1 (Desktop -> IP Configuration, Static) ---
+IPv4 Address 170.40.0.1   Subnet Mask 255.255.224.0   Default Gateway (порожньо)
+
+--- PC-88-16-2 ---
+Випадок 1: 170.40.31.254 / 255.255.224.0  -> PC-88-16-1: ping 170.40.31.254   (очікується успіх)
+Випадок 2: 170.40.31.255 / 255.255.224.0  -> PC-88-16-1: ping 170.40.31.255   (очікується невдача)
+Випадок 3: 170.40.32.1   / 255.255.224.0  -> PC-88-16-2: ping 170.40.0.1      (очікується невдача)
+
+У кожному випадку: Desktop -> Command Prompt -> ipconfig, потім ping; зробіть знімки.

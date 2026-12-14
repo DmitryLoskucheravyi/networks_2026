@@ -1,0 +1,350 @@
+# ЛР10 — готові блоки команд для CLI Packet Tracer (варіант 16, G=88)
+# Вставляти у вкладку CLI кожного пристрою (після 'Would you like to enter the initial configuration dialog?' -> no)
+
+######## R-88-16-1 (Cisco 2911)
+enable
+configure terminal
+hostname R-88-16-1
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  R-88-16-1  - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+ip name-server 156.154.70.1 156.154.71.1
+interface GigabitEthernet0/0
+ description NET-A_1000BaseT_TO_SW-88-16-1
+ ip address 193.88.16.126 255.255.255.128
+ speed 1000
+ duplex full
+ no shutdown
+ exit
+interface GigabitEthernet0/0/0
+ description NET-B_1000BaseFX_TO_SW-88-16-2
+ ip address 194.88.16.62 255.255.255.192
+ no shutdown
+ exit
+interface GigabitEthernet0/1/0
+ description NET-C_1000BaseFX_TO_R-88-16-2
+ ip address 195.88.16.2 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2/0
+ description NET-D_1000BaseFX_TO_SW-88-16-3
+ ip address 196.88.16.14 255.255.255.240
+ no shutdown
+ exit
+interface Serial0/3/0
+ description NET-E_SERIAL_DCE_TO_R-88-16-5
+ ip address 197.88.16.2 255.255.255.252
+ bandwidth 1024
+ clock rate 1000000
+ no shutdown
+ exit
+interface Loopback16
+ description NET-F_LOOPBACK
+ ip address 198.88.16.2 255.255.255.252
+ exit
+interface Tunnel16
+ description NET-G_GRE_TO_R-88-16-5
+ ip address 199.88.16.2 255.255.255.252
+ tunnel source Serial0/3/0
+ tunnel destination 197.88.16.1
+ tunnel mode gre ip
+ exit
+end
+clock set 10:05:00 31 October 2026
+copy running-config startup-config
+
+######## R-88-16-2 (Cisco 1941)
+enable
+configure terminal
+hostname R-88-16-2
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  R-88-16-2  - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+interface GigabitEthernet0/0/0
+ description NET-C_1000BaseFX_TO_R-88-16-1
+ ip address 195.88.16.1 255.255.255.252
+ no shutdown
+ exit
+ip route 0.0.0.0 0.0.0.0 195.88.16.2
+end
+clock set 10:05:00 31 October 2026
+copy running-config startup-config
+
+######## R-88-16-3 (Cisco 2901)
+enable
+configure terminal
+hostname R-88-16-3
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  R-88-16-3  - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+interface GigabitEthernet0/0/0
+ description NET-D_1000BaseFX_TO_SW-88-16-3
+ ip address 196.88.16.1 255.255.255.240
+ no shutdown
+ exit
+ip route 0.0.0.0 0.0.0.0 196.88.16.14
+end
+clock set 10:05:00 31 October 2026
+copy running-config startup-config
+
+######## R-88-16-4 (Cisco ISR4331)
+enable
+configure terminal
+hostname R-88-16-4
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  R-88-16-4  - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+interface GigabitEthernet0/0/2
+ description NET-D_1000BaseFX_TO_SW-88-16-3
+ ip address 196.88.16.2 255.255.255.240
+ no shutdown
+ exit
+ip route 0.0.0.0 0.0.0.0 196.88.16.14
+end
+clock set 10:05:00 31 October 2026
+copy running-config startup-config
+
+######## R-88-16-5 (Cisco ISR4321)
+enable
+configure terminal
+hostname R-88-16-5
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  R-88-16-5  - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+interface Serial0/1/0
+ description NET-E_SERIAL_DTE_TO_R-88-16-1
+ ip address 197.88.16.1 255.255.255.252
+ bandwidth 1024
+ no shutdown
+ exit
+interface Tunnel16
+ description NET-G_GRE_TO_R-88-16-1
+ ip address 199.88.16.1 255.255.255.252
+ tunnel source Serial0/1/0
+ tunnel destination 197.88.16.2
+ tunnel mode gre ip
+ exit
+ip route 0.0.0.0 0.0.0.0 197.88.16.2
+end
+clock set 10:05:00 31 October 2026
+copy running-config startup-config
+
+######## SW-88-16-1 (Catalyst 3650-24PS)
+enable
+configure terminal
+hostname SW-88-16-1
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  SW-88-16-1 - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+interface Vlan1
+ ip address 193.88.16.125 255.255.255.128
+ no shutdown
+ exit
+ip default-gateway 193.88.16.126
+interface GigabitEthernet1/0/1
+ description UPLINK_TO_R-88-16-1_Gi0/0
+ exit
+interface GigabitEthernet1/0/2
+ description WS-88-16-A1
+ exit
+interface GigabitEthernet1/0/3
+ description WS-88-16-A2
+ exit
+end
+copy running-config startup-config
+
+######## SW-88-16-2 (Catalyst 3650-24PS)
+enable
+configure terminal
+hostname SW-88-16-2
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  SW-88-16-2 - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+interface Vlan1
+ ip address 194.88.16.61 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 194.88.16.62
+interface GigabitEthernet1/1/1
+ description UPLINK_TO_R-88-16-1_Gi0/0/0
+ exit
+interface GigabitEthernet1/1/2
+ description WS-88-16-B1
+ exit
+interface GigabitEthernet1/1/3
+ description WS-88-16-B2
+ exit
+end
+copy running-config startup-config
+
+######## SW-88-16-3 (Catalyst 3650-24PS)
+enable
+configure terminal
+hostname SW-88-16-3
+no ip domain-lookup
+service password-encryption
+enable secret class8816
+banner motd #
+*****************************************************
+*  SW-88-16-3 - Lab 10, variant 16, group VT-24-1  *
+*  Student: D. Loskucheriavyi                      *
+*  Unauthorized access is strictly prohibited!     *
+*****************************************************
+#
+line console 0
+ password con8816
+ login
+ logging synchronous
+ exec-timeout 15 0
+ exit
+line vty 0 4
+ password vty8816
+ login
+ exit
+interface Vlan1
+ ip address 196.88.16.13 255.255.255.240
+ no shutdown
+ exit
+ip default-gateway 196.88.16.14
+interface GigabitEthernet1/1/1
+ description UPLINK_TO_R-88-16-1_Gi0/2/0
+ exit
+interface GigabitEthernet1/1/2
+ description R-88-16-3
+ exit
+interface GigabitEthernet1/1/3
+ description R-88-16-4
+ exit
+end
+copy running-config startup-config
+
+######## Робочі станції (Desktop -> IP Configuration -> Static)
+# WS-88-16-A1: IP 193.88.16.1  Mask 255.255.255.128  Gateway 193.88.16.126  DNS 193.88.16.126
+# WS-88-16-A2: IP 193.88.16.2  Mask 255.255.255.128  Gateway 193.88.16.126  DNS 193.88.16.126
+# WS-88-16-B1: IP 194.88.16.1  Mask 255.255.255.192  Gateway 194.88.16.62  DNS 194.88.16.62
+# WS-88-16-B2: IP 194.88.16.2  Mask 255.255.255.192  Gateway 194.88.16.62  DNS 194.88.16.62
+
+######## Команди для знімків (виконати в привілейованому режимі)
+show running-config / show ip interface brief / show ip route / show version / show flash: / show inventory / show clock
+show interfaces GigabitEthernet0/0 | show interfaces GigabitEthernet0/0/0 | show interfaces Serial0/3/0
+show controllers Serial0/3/0 | show interfaces Loopback16 | show interfaces Tunnel16
+ping 193.88.16.1 / ping 199.88.16.1 / traceroute 199.88.16.1

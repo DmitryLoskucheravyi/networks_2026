@@ -1,0 +1,82 @@
+! ===== ЛР07: SW-88-16-1 (2960-24TT), вводити з Laptop-PT WS-Control-88-16-1 → Desktop → Terminal
+! ---- п.7 (діагностика)
+enable
+show version
+show inventory
+show flash:
+show interfaces status
+! ---- п.8 Іменування/час/банер
+configure terminal
+hostname SW-88-16-1
+clock timezone CET 1 30
+clock summer-time CEST recurring last Sun Mar 2:00 last Sun Oct 3:00
+banner motd #Лоскучерявий Д.В. ВТ-24-1 Варіант 16#
+exit
+clock set 14:25:00 31 October 2026
+show clock
+! ---- п.8 Консольна лінія
+configure terminal
+line console 0
+history size 45
+width 60
+length 24
+exec-timeout 50 0
+logout-warning 40
+logging synchronous
+databits 8
+parity none
+stopbits 2
+flowcontrol hardware
+speed 4800
+end
+terminal length 24
+terminal width 60
+copy running-config startup-config
+
+reload
+
+! -> Terminal: 4800 / 8 / None / 2 / Hardware(RTS/CTS)
+enable
+show clock
+clock set 14:41:00 31 October 2026
+show terminal
+show running-config
+! ---- п.9 Паролі
+configure terminal
+line console 0
+password Con8816
+login
+exit
+enable password En8816
+exit
+copy running-config startup-config
+
+reload
+
+! перевірка: неправильний/правильний пароль, enable, show running-config
+configure terminal
+service password-encryption
+exit
+show running-config
+copy running-config startup-config
+
+! ---- п.10 Користувачі
+configure terminal
+username Technic-88-16-1 privilege 0 secret Tech1-8816
+username Technic-88-16-2 privilege 0 secret Tech2-8816
+username Admin-88-16-1 privilege 15 secret Adm-8816
+no enable password
+enable secret EnSec8816
+line console 0
+no password
+login local
+end
+copy running-config startup-config
+
+reload
+
+! вхід Technic-88-16-1: ?  show privilege  logout
+! вхід Technic-88-16-2: help  enable  show privilege
+! вхід Admin-88-16-1: show privilege  show users  configure terminal  ?
+! ---- п.11
+show running-config

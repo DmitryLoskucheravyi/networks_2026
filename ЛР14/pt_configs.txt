@@ -1,0 +1,138 @@
+# ЛР14 — блоки команд для PT (варіант 16, G=88)
+
+######## R-88-16-1 (Cisco 2911)
+enable
+configure terminal
+hostname R-88-16-1
+no ip domain-lookup
+ip domain-name g88n16.lab
+service password-encryption
+enable secret class8816
+banner motd #
+R-88-16-1 - Lab 14 (DHCP), variant 16, D. Loskucheriavyi, VT-24-1
+#
+interface GigabitEthernet0/0
+ description NET-A
+ ip address 206.88.16.1 255.255.255.192
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description NET-B
+ ip address 207.88.16.1 255.255.255.224
+ ip helper-address 206.88.16.59
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ description NET-C_TO_R-88-16-2
+ ip address 208.88.16.17 255.255.255.252
+ no shutdown
+ exit
+service dhcp
+ip dhcp excluded-address 206.88.16.1
+ip dhcp excluded-address 206.88.16.55 206.88.16.62
+ip dhcp excluded-address 208.88.16.17
+ip dhcp pool NET-A-88-16
+ network 206.88.16.0 255.255.255.192
+ default-router 206.88.16.1
+ dns-server 206.88.16.59
+ domain-name g88n16.lab
+ lease 1 20 30
+ exit
+ip dhcp pool NET-C-88-16
+ network 208.88.16.16 255.255.255.252
+ default-router 208.88.16.17
+ dns-server 206.88.16.59
+ lease 1 20 30
+ exit
+ip dhcp ping packets 4
+ip dhcp ping timeout 700
+end
+write memory
+
+######## R-88-16-2 (Cisco 1941)
+enable
+configure terminal
+hostname R-88-16-2
+no ip domain-lookup
+interface GigabitEthernet0/0
+ description NET-C_TO_R-88-16-1
+ ip address dhcp
+ no shutdown
+ exit
+end
+write memory
+
+######## SW-88-16-1 (2960-24TT)
+enable
+configure terminal
+hostname SW-88-16-1
+interface Vlan1
+ ip address 206.88.16.62 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 206.88.16.1
+ip name-server 206.88.16.59
+ip domain-name g88n16.lab
+no ip domain-lookup
+end
+write memory
+
+######## SW-88-16-2 (2960-24TT)
+enable
+configure terminal
+hostname SW-88-16-2
+interface Vlan1
+ ip address 206.88.16.61 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 206.88.16.1
+ip name-server 206.88.16.59
+ip domain-name g88n16.lab
+no ip domain-lookup
+end
+write memory
+
+######## SW-88-16-3 (2960-24TT)
+enable
+configure terminal
+hostname SW-88-16-3
+interface Vlan1
+ ip address 207.88.16.30 255.255.255.224
+ no shutdown
+ exit
+ip default-gateway 207.88.16.1
+ip name-server 206.88.16.59
+ip domain-name g88n16.lab
+no ip domain-lookup
+end
+write memory
+
+######## SW-88-16-4 (2960-24TT)
+enable
+configure terminal
+hostname SW-88-16-4
+interface Vlan1
+ ip address 207.88.16.29 255.255.255.224
+ no shutdown
+ exit
+ip default-gateway 207.88.16.1
+ip name-server 206.88.16.59
+ip domain-name g88n16.lab
+no ip domain-lookup
+end
+write memory
+
+######## AP-88-16-A1: Config → Port 1: SSID SSID-A-88-16-1, WPA2-PSK, AES, ключ wpa2key8816
+######## Serv-DHCP-88-16: Fa0 206.88.16.59/255.255.255.192 gw 206.88.16.1; Services → DNS On; Services → DHCP On,
+#   serverPool: gateway 207.88.16.1, DNS 206.88.16.59, start 207.88.16.2, mask 255.255.255.224, max users 14
+######## Serv-88-16-B1: 207.88.16.28/255.255.255.224 gw 207.88.16.1 DNS 206.88.16.59
+# PRN-88-16-A1: 206.88.16.55 255.255.255.192 gw 206.88.16.1
+# PRN-88-16-A2: 206.88.16.56 255.255.255.192 gw 206.88.16.1
+# PRN-88-16-A3: 206.88.16.57 255.255.255.192 gw 206.88.16.1
+# PRN-88-16-A4: 206.88.16.58 255.255.255.192 gw 206.88.16.1
+# PRN-88-16-B1: 207.88.16.26 255.255.255.224 gw 207.88.16.1
+# PRN-88-16-B2: 207.88.16.27 255.255.255.224 gw 207.88.16.1
+# Станції: Desktop → IP Configuration → DHCP; ноутбуки: WPC300N + PC Wireless → SSID-A-88-16-1
+
+######## Перевірка: show ip dhcp pool | binding | server statistics | conflict; debug ip dhcp server events
+# ПК: ipconfig /all, ipconfig /release, ipconfig /renew; Simulation mode → фільтр DHCP

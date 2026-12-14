@@ -1,0 +1,137 @@
+# ЛР13 — команди для Packet Tracer (варіант 16, G=88). Вставляйте в CLI кожного пристрою.
+# MAC-адреси у звіті умовні: після побудови в PT перерахуйте EUI-64 для фактичних MAC (show interfaces)
+
+### R-88-16-1
+enable
+configure terminal
+hostname R-88-16-1
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ipv6 address 2001:88:16:A::1/64
+ipv6 address FE80::260:3EFF:FE8A:1601 link-local
+no shutdown
+interface GigabitEthernet0/1
+ipv6 address 2001:88:16:B::1/64
+ipv6 address FE80::260:3EFF:FE8A:1602 link-local
+no shutdown
+interface GigabitEthernet0/2
+ipv6 address 2001:88:16:C::/64 eui-64
+no shutdown
+interface GigabitEthernet0/1/0
+ipv6 address 2001:88:16:D::1/64
+ipv6 address FE80::201:64FF:FE88:16D0 link-local
+no shutdown
+interface Serial0/0/0
+clock rate 2000000
+ipv6 address 2001:88:16:E::1/64
+ipv6 address FE80::88:16:1 link-local
+no shutdown
+end
+copy running-config startup-config
+
+### R-88-16-2
+enable
+configure terminal
+hostname R-88-16-2
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ ipv6 address 2001:88:16:C::/64 eui-64
+ no shutdown
+ exit
+ipv6 route ::/0 2001:88:16:C:260:3EFF:FE8A:1603
+end
+write memory
+
+### R-88-16-3
+enable
+configure terminal
+hostname R-88-16-3
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ ipv6 address 2001:88:16:D::3/64
+ no shutdown
+ exit
+ipv6 route ::/0 2001:88:16:D::1
+end
+write memory
+
+### R-88-16-4
+enable
+configure terminal
+hostname R-88-16-4
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ ipv6 address 2001:88:16:D::4/64
+ no shutdown
+ exit
+ipv6 route ::/0 2001:88:16:D::1
+end
+write memory
+
+### R-88-16-5 (модуль HWIC-2T у слот 0, кабель Serial DTE)
+enable
+configure terminal
+hostname R-88-16-5
+ipv6 unicast-routing
+interface Serial0/0/0
+ ipv6 address 2001:88:16:E::2/64
+ ipv6 address FE80::88:16:5 link-local
+ no shutdown
+ exit
+ipv6 route ::/0 Serial0/0/0
+end
+write memory
+
+### SW-88-16-1
+enable
+configure terminal
+hostname SW-88-16-1
+sdm prefer dual-ipv4-and-ipv6 default
+end
+write memory
+reload
+! після перезавантаження:
+configure terminal
+interface vlan 1
+ ipv6 address 2001:88:16:A::2/64
+ no shutdown
+ exit
+ipv6 route ::/0 2001:88:16:A::1
+end
+write memory
+
+### SW-88-16-2
+enable
+configure terminal
+hostname SW-88-16-2
+interface vlan 1
+ ipv6 address 2001:88:16:B::2/64
+ no shutdown
+ exit
+ipv6 route ::/0 2001:88:16:B::1
+end
+write memory
+
+### SW-88-16-3
+enable
+configure terminal
+hostname SW-88-16-3
+sdm prefer dual-ipv4-and-ipv6 default
+end
+write memory
+reload
+! після перезавантаження:
+configure terminal
+interface vlan 1
+ ipv6 address 2001:88:16:D::2/64
+ no shutdown
+ exit
+ipv6 route ::/0 2001:88:16:D::1
+end
+write memory
+
+### ПК (Desktop → IP Configuration → IPv6)
+WS-A-1: Static, IPv6 Address 2001:88:16:A::3 /64, Link Local (авто), IPv6 Gateway FE80::260:3EFF:FE8A:1601
+WS-A-2: Static, IPv6 Address 2001:88:16:A::4 /64, Link Local (авто), IPv6 Gateway FE80::260:3EFF:FE8A:1601
+WS-B-1: Static, IPv6 Address 2001:88:16:B::3 /64, Link Local (авто), IPv6 Gateway FE80::260:3EFF:FE8A:1602
+WS-B-2: IPv6 Automatic (SLAAC) — очікувана адреса 2001:88:16:B:20A:41FF:FEF3:6B27 (для MAC 000A.41F3.6B27)
